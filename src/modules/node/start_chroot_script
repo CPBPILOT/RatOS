@@ -16,7 +16,9 @@ chmod 777 /tmp
 curl -fsSL https://deb.nodesource.com/setup_18.x | bash - &&\
 apt update && apt install nodejs -y 
 
-npm install -g pnpm
+# pnpm 9 is plain JavaScript; newer pnpm releases are native binaries without a
+# linux-arm (32-bit) build. Also matches the configurator lockfile and CI.
+npm install -g pnpm@9
 if ! which pnpm &> /dev/null; then
 	echo "pnpm not found after sourcing"
 	exit 1
