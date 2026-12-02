@@ -80,9 +80,15 @@ jobs:
         run: |
           LOG=repository/src/build.log
           [ -f "$LOG" ] || { echo "::error::no build.log"; exit 0; }
-          clean() { sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG"; }
-          clean | grep -i -E 'error|fail|fatal|no such file|^E: |not found|unable to' | grep -v -i -E 'error_handling|errexit|install_cleanup_trap' | tail -9 | cut -c1-300 | sed 's/^/::error::/'
-          clean | tail -10 | cut -c1-300 | sed 's/^/::warning::tail: /'
+          # The 30 meaningful lines before CustomPiOS's error trap, split over the
+          # three annotation levels (GitHub shows at most 10 of each per step)
+          sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG" \
+            | awk '/build failed, unmounting image|BUILD FAILED/ {exit} {print}' \
+            | grep -v -E 'unable to resolve host|^\+* *echo|^\+* *echo_(red|green)|^\s*$' \
+            | tail -30 | cut -c1-300 > /tmp/lastlines
+          sed -n '1,10p' /tmp/lastlines | sed 's/^/::notice::/'
+          sed -n '11,20p' /tmp/lastlines | sed 's/^/::warning::/'
+          sed -n '21,30p' /tmp/lastlines | sed 's/^/::error::/'
 
       - name: Rename image file
         id: move-image
