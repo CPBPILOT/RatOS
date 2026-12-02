@@ -41,3 +41,8 @@ release:
   - raspberry/rpi32
   # - raspberry/rpi64
   - raspberry/opicm4
+
+# RatOS INDX Edition (CPBPILOT fork): images built from indx/* branches.
+# Raspberry Pi 32-bit first; add armbian/CB1 or a 64-bit build later.
+indx:
+  - raspberry/rpi32

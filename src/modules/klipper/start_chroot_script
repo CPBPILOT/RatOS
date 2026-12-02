@@ -73,8 +73,15 @@ unpack /filesystem/home/"${BASE_USER}" /home/"${BASE_USER}" "${BASE_USER}"
 pushd "/home/${BASE_USER}" &> /dev/null || exit 1
 echo_green "Creating Virtualenv for Klipper (klippy-env) ..."
 sudo -u "${BASE_USER}" virtualenv -p python3 "${KLIPPER_PYTHON_DIR}"
-echo_green "Installing klippy Python Dependencies ..."
-sudo -u "${BASE_USER}" "${KLIPPER_PYTHON_DIR}"/bin/pip install -r "${KLIPPER_SRC_DIR}"/"${KLIPPER_PYENV_REQ}"
+# RatOS INDX Edition: only install what's needed to compile Klipper's C helper
+# below (cffi, greenlet), pinned as in Kalico's own requirements file. The full
+# requirements are installed later by RatOS (ratos-install.sh ->
+# ensure_klipper_pip_requirements), with RatOS's overrides applied: numpy for
+# RatOS's pygam, and pillow on 32-bit, which has no piwheels wheel at Kalico's pin.
+echo_green "Installing klippy build dependencies ..."
+grep -E '^(cffi|greenlet)==' "${KLIPPER_SRC_DIR}"/"${KLIPPER_PYENV_REQ}" > /tmp/klippy-build-requirements.txt
+sudo -u "${BASE_USER}" "${KLIPPER_PYTHON_DIR}"/bin/pip install -r /tmp/klippy-build-requirements.txt
+rm -f /tmp/klippy-build-requirements.txt
 popd &> /dev/null || exit 1
 
 # Compile python files
