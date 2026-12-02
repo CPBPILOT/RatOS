@@ -44,5 +44,6 @@ release:
 
 # RatOS INDX Edition (CPBPILOT fork): images built from indx/* branches.
 # Raspberry Pi 32-bit first; add armbian/CB1 or a 64-bit build later.
+# (Images clone the configurator deployment branch at build time.)
 indx:
   - raspberry/rpi32
