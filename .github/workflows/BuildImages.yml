@@ -83,9 +83,9 @@ jobs:
           # The 30 meaningful lines before CustomPiOS's error trap, split over the
           # three annotation levels (GitHub shows at most 10 of each per step)
           sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG" \
-            | awk '/build failed, unmounting image|BUILD FAILED/ {exit} {print}' \
+            | awk '/build failed, unmounting image|BUILD FAILED/ {stop=1} !stop {print}' \
             | grep -v -E 'unable to resolve host|^\+* *echo|^\+* *echo_(red|green)|^\s*$' \
-            | tail -30 | cut -c1-300 > /tmp/lastlines
+            | tail -30 | cut -c1-300 > /tmp/lastlines || true
           sed -n '1,10p' /tmp/lastlines | sed 's/^/::notice::/'
           sed -n '11,20p' /tmp/lastlines | sed 's/^/::warning::/'
           sed -n '21,30p' /tmp/lastlines | sed 's/^/::error::/'
