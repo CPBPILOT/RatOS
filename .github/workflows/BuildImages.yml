@@ -73,6 +73,17 @@ jobs:
           config: ${{ matrix.config }}
           custompios-ref: 1.5.0
 
+      # RatOS INDX Edition: build logs need a login to download; annotations are public
+      - name: Report build errors
+        if: failure()
+        shell: bash
+        run: |
+          LOG=repository/src/build.log
+          [ -f "$LOG" ] || { echo "::error::no build.log"; exit 0; }
+          clean() { sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG"; }
+          clean | grep -i -E 'error|fail|fatal|no such file|^E: |not found|unable to' | grep -v -i -E 'error_handling|errexit|install_cleanup_trap' | tail -9 | cut -c1-300 | sed 's/^/::error::/'
+          clean | tail -10 | cut -c1-300 | sed 's/^/::warning::tail: /'
+
       - name: Rename image file
         id: move-image
         if: always()
