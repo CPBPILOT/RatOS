@@ -82,8 +82,11 @@ jobs:
           [ -f "$LOG" ] || { echo "::error::no build.log"; exit 0; }
           # The 30 meaningful lines before CustomPiOS's error trap, split over the
           # three annotation levels (GitHub shows at most 10 of each per step)
-          sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG" \
-            | awk '/build failed, unmounting image|BUILD FAILED/ {stop=1} !stop {print}' \
+          # Cut at the LAST standalone failure line: the trap's text (which contains the
+          # same words) is also echoed near the start of the log
+          sed -r 's/\x1B\[[0-9;]*[mK]//g' "$LOG" > /tmp/clean.log || true
+          n=$(grep -n -x -E 'build failed, unmounting image\.\.\.|BUILD FAILED!' /tmp/clean.log | tail -1 | cut -d: -f1) || true
+          head -n "$(( ${n:-999999999} - 1 ))" /tmp/clean.log \
             | grep -v -E 'unable to resolve host|^\+* *echo|^\+* *echo_(red|green)|^\s*$' \
             | tail -30 | cut -c1-300 > /tmp/lastlines || true
           sed -n '1,10p' /tmp/lastlines | sed 's/^/::notice::/'
