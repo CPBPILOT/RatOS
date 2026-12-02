@@ -50,7 +50,9 @@ jobs:
 
   build:
     needs: setup
-    runs-on: ubuntu-latest
+    # ubuntu-latest is Ubuntu 26.04, where the MainsailOS build action's dependency
+    # qemu-user-static no longer exists (apt exits 100). The action works on 24.04.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
