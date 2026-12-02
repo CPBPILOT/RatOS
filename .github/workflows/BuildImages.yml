@@ -66,6 +66,26 @@ jobs:
           restore-keys: |
             ${{ matrix.config }}-apt-get-
 
+      # RatOS INDX Edition: Ubuntu 24.04's qemu-user-static registers qemu-arm with flags
+      # OPF (no C), so setuid sudo cannot regain root inside the ARM chroot and
+      # install-moonraker.sh (run as pi) fails with "sudo: effective uid is not 0".
+      # Install it first (the action's own apt install then does nothing) and override
+      # the registration with the credentials flag, as Ubuntu 22.04 had.
+      - name: Register qemu-arm with credentials flag
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --yes qemu-user-static
+          for a in arm aarch64; do
+            src=/usr/lib/binfmt.d/qemu-$a.conf
+            [ -f "$src" ] || continue
+            sed -E 's/:([A-Z]*)$/:POCF/' "$src" | sudo tee /etc/binfmt.d/qemu-$a.conf
+            [ -e /proc/sys/fs/binfmt_misc/qemu-$a ] && echo -1 | sudo tee /proc/sys/fs/binfmt_misc/qemu-$a >/dev/null
+          done
+          sudo systemctl restart systemd-binfmt
+          cat /proc/sys/fs/binfmt_misc/qemu-arm
+          grep -q -E '^flags: .*C' /proc/sys/fs/binfmt_misc/qemu-arm
+
       - name: Build image
         id: build
         uses: mainsail-crew/MainsailOS-actions/build-image@master
