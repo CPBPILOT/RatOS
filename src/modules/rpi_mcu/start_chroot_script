@@ -11,11 +11,15 @@ echo_green "Installing RPI MCU service"
 
 pushd /home/pi/klipper
 echo "flashing rpi-mcu"
-cp -f /home/pi/printer_data/config/RatOS/boards/rpi/firmware.config /home/pi/klipper/.config
-make olddefconfig
-make clean
-# Reset ownership so make flash doesn't complain
+# RatOS INDX Edition: build as pi, who owns the checkout. Built as root, git refuses to
+# describe a repo owned by another user ("dubious ownership"), and the firmware's version
+# reads "?-<date>-<host>" instead of the Klipper version.
 chown pi:pi -R /home/pi/klipper
+sudo -u pi cp -f /home/pi/printer_data/config/RatOS/boards/rpi/firmware.config /home/pi/klipper/.config
+sudo -u pi make olddefconfig
+sudo -u pi make clean
+sudo -u pi make
+# Installs the already built binary and service (needs root)
 make flash
 popd
 
